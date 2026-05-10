@@ -7,8 +7,8 @@
           <th>ID</th>
           <th>Timestamp</th>
           <th>Source</th>
+          <th>Type</th>
           <th>Severity</th>
-          <th>Message</th>
         </tr>
       </thead>
       <tbody>
@@ -16,8 +16,8 @@
           <td>{{ event.id }}</td>
           <td>{{ event.timestamp }}</td>
           <td>{{ event.source }}</td>
+          <td>{{ event.type }}</td>
           <td>{{ event.severity }}</td>
-          <td>{{ event.message }}</td>
         </tr>
       </tbody>
     </table>
@@ -32,7 +32,7 @@ const events = ref([]);
 
 const fetchEvents = async () => {
   try {
-    const response = await axios.get('http://localhost:8000/api/events');
+    const response = await axios.get('/api/events');
     events.value = response.data;
   } catch (err) {
     console.error('Failed to fetch events', err);
@@ -57,9 +57,5 @@ table {
 th, td {
   border: 1px solid #ddd;
   padding: 0.5rem;
-}
-
-th {
-  background-color: #f5f5f5;
 }
 </style>

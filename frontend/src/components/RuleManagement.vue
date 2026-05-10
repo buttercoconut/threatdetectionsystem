@@ -1,16 +1,21 @@
 <template>
   <div class="rule-management">
     <h2>Rule Management</h2>
-    <!-- Simple form to add a rule -->
     <form @submit.prevent="addRule">
-      <input v-model="newRule.name" placeholder="Rule Name" required />
-      <input v-model="newRule.pattern" placeholder="Pattern (regex)" required />
-      <input v-model="newRule.severity" placeholder="Severity" required />
+      <label>
+        Name:
+        <input v-model="newRule.name" required />
+      </label>
+      <label>
+        Condition (JSON):
+        <textarea v-model="newRule.condition" required></textarea>
+      </label>
       <button type="submit">Add Rule</button>
     </form>
     <ul>
       <li v-for="rule in rules" :key="rule.id">
-        {{ rule.name }} - {{ rule.pattern }} - {{ rule.severity }}
+        {{ rule.name }} - {{ rule.condition }}
+        <button @click="deleteRule(rule.id)">Delete</button>
       </li>
     </ul>
   </div>
@@ -21,42 +26,51 @@ import { ref, onMounted } from 'vue';
 import axios from 'axios';
 
 const rules = ref([]);
-const newRule = ref({ name: '', pattern: '', severity: '' });
+const newRule = ref({ name: '', condition: '{}' });
 
 const fetchRules = async () => {
   try {
-    const response = await axios.get('http://localhost:8000/api/rules');
-    rules.value = response.data;
-  } catch (err) {
-    console.error('Failed to fetch rules', err);
+    const res = await axios.get('/api/rules');
+    rules.value = res.data;
+  } catch (e) {
+    console.error(e);
   }
 };
 
 const addRule = async () => {
   try {
-    await axios.post('http://localhost:8000/api/rules', newRule.value);
-    newRule.value = { name: '', pattern: '', severity: '' };
+    await axios.post('/api/rules', newRule.value);
+    newRule.value = { name: '', condition: '{}' };
     fetchRules();
-  } catch (err) {
-    console.error('Failed to add rule', err);
+  } catch (e) {
+    console.error(e);
   }
 };
 
-onMounted(() => {
-  fetchRules();
-});
+const deleteRule = async (id) => {
+  try {
+    await axios.delete(`/api/rules/${id}`);
+    fetchRules();
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+onMounted(fetchRules);
 </script>
 
 <style scoped>
 .rule-management {
   padding: 1rem;
 }
-
 form {
   margin-bottom: 1rem;
 }
-
-input {
-  margin-right: 0.5rem;
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+button {
+  margin-left: 0.5rem;
 }
 </style>

@@ -3,7 +3,7 @@
     <h2>Alert Details</h2>
     <ul>
       <li v-for="alert in alerts" :key="alert.id">
-        {{ alert.id }} - {{ alert.severity }} - {{ alert.message }}
+        ID: {{ alert.id }}, Severity: {{ alert.severity }}, Message: {{ alert.message }}
       </li>
     </ul>
   </div>
@@ -17,29 +17,18 @@ const alerts = ref([]);
 
 const fetchAlerts = async () => {
   try {
-    const response = await axios.get('http://localhost:8000/api/alerts');
-    alerts.value = response.data;
-  } catch (err) {
-    console.error('Failed to fetch alerts', err);
+    const res = await axios.get('/api/alerts');
+    alerts.value = res.data;
+  } catch (e) {
+    console.error(e);
   }
 };
 
-onMounted(() => {
-  fetchAlerts();
-});
+onMounted(fetchAlerts);
 </script>
 
 <style scoped>
 .alert-details {
   padding: 1rem;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-}
-
-li {
-  margin-bottom: 0.5rem;
 }
 </style>

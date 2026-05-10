@@ -1,17 +1,27 @@
-# app/api/alerts.py
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import List
-from app.core.models.alert import Alert
 
 router = APIRouter()
 
-class AlertResponse(Alert):
+# In-memory store for demo purposes
+ALERTS_DB: List[dict] = []
+
+class AlertIn(BaseModel):
+    alert_id: str
+    event_id: str
+    rule_id: str
+    severity: int
+    message: str
+
+class AlertOut(AlertIn):
     pass
 
-# In-memory store for demo purposes
-_alerts: List[Alert] = []
+@router.post("/", response_model=AlertOut)
+async def create_alert(alert: AlertIn):
+    ALERTS_DB.append(alert.dict())
+    return alert
 
-@router.get("/", response_model=List[AlertResponse])
+@router.get("/", response_model=List[AlertOut])
 async def list_alerts():
-    return _alerts
+    return ALERTS_DB
