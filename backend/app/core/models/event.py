@@ -1,11 +1,13 @@
-# app/core/models/event.py
 from pydantic import BaseModel
 from datetime import datetime
-from typing import Dict
+from typing import Optional
 
 class Event(BaseModel):
-    id: int
+    id: Optional[int] = None
     source: str
-    event_type: str
-    payload: Dict
-    timestamp: datetime
+    type: str
+    payload: dict
+    timestamp: datetime = datetime.utcnow()
+
+    class Config:
+        orm_mode = True

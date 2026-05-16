@@ -1,23 +1,26 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 from typing import List
-from ...core.models.models import Event, Alert
-from ...core.services.event_processing_service import EventProcessingService
-from ...core.services.alert_management_service import AlertManagementService
+from ..core.models.event import Event
+from ..core.services.event_processing_service import EventProcessingService
 
-router = APIRouter(prefix="/events", tags=["events"])
+router = APIRouter()
 
-# Dependency injection placeholders
-rule_engine = None  # In real code, instantiate with actual rules
-event_service = EventProcessingService(rule_engine)
-alert_service = AlertManagementService()
+# Dependency injection for event service
+async def get_event_service() -> EventProcessingService:
+    return EventProcessingService()
 
-@router.post("/ingest", response_model=List[Alert])
-async def ingest_event(event: Event):
-    alerts = event_service.process_event(event)
-    for a in alerts:
-        alert_service.create_alert(a)
-    return alerts
+class EventCreateRequest(BaseModel):
+    source: str
+    type: str
+    payload: dict
 
-@router.get("/alerts", response_model=List[Alert])
-async def get_alerts(severity: str = None):
-    return alert_service.list_alerts(severity)
+@router.post("/", status_code=status.HTTP_201_CREATED)
+async def ingest_event(event_req: EventCreateRequest, service: EventProcessingService = Depends(get_event_service)):
+    event = Event(**event_req.dict())
+    await service.process_event(event)
+    return {"message": "Event ingested", "event_id": event.id}
+
+@router.get("/", response_model=List[Event])
+async def list_events(service: EventProcessingService = Depends(get_event_service)):
+    return await service.get_all_events()

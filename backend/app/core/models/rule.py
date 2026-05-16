@@ -1,9 +1,13 @@
-# app/core/models/rule.py
 from pydantic import BaseModel
+from typing import Optional
 
 class Rule(BaseModel):
-    id: int
+    id: Optional[int] = None
     name: str
-    description: str | None
-    condition: str
-    severity: str
+    description: str
+    condition: str  # simple python expression string
+    severity: str  # e.g., "low", "medium", "high"
+    active: bool = True
+
+    class Config:
+        orm_mode = True
